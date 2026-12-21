@@ -2,13 +2,14 @@ import { fsrs, createEmptyCard, Rating } from 'https://cdn.jsdelivr.net/npm/ts-f
 
 const SQL_BASE = 'https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/';
 const MJ_BASE = 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5';
+const JQ_URL = 'https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js';
 const $ = id => document.getElementById(id);
 const scheduler = fsrs();
 const LABELS = ['Powtórz', 'Trudne', 'Dobre', 'Łatwe'];
 const open = new Set();
 let db, cards = [], models = new Map(), progress = new Map();
 let profile = localStorage.profile || 'profil1', deck = '', current, back = false;
-let typed = '', urls = [], seq = 0, frame, observer, mjUrl = '', busy = false;
+let typed = '', urls = [], seq = 0, frame, observer, mjUrl = '', jqUrl = '', busy = false;
 
 const status = t => $('status').textContent = t;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -250,16 +251,23 @@ async function show(reveal) {
   const css = await cssUrls(model.css || '', cache, 0);
   if (run !== seq) return;
 
+  // W ramce 1vh zależy od jej wysokości, więc min-height w vh rozciągałoby ją bez końca.
+  const screen = Math.max(320, innerHeight - 220);
+  const fixVh = s => s.replace(/(\d*\.?\d+)[dsl]?vh\b/gi, (_, n) => Math.round(n * screen / 100) + 'px');
+  html = html.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)|(\sstyle\s*=\s*")([^"]*)(")/gi,
+    (_, a, b, c, d, e, f) => a ? a + fixVh(b) + c : d + fixVh(e) + f);
+
   const mathjax = JSON.stringify({ tex: { inlineMath: [['\\(', '\\)'], ['$', '$']], displayMath: [['\\[', '\\]'], ['$$', '$$']] },
     loader: { paths: { mathjax: MJ_BASE } }, svg: { fontCache: 'local' } });
   const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0;padding:16px;font:20px/1.45 -apple-system,sans-serif;text-align:center;background:#fff;color:#000;overflow-wrap:anywhere}
 body.nightMode{background:#22282d;color:#eee}img,video{max-width:100%;height:auto}audio{max-width:100%}.cloze{color:#0277bd;font-weight:700}.nightMode .cloze{color:#4fc3f7}
 #typeans{width:100%;box-sizing:border-box;font-size:20px;padding:8px}.typed{white-space:pre-wrap}.ok{background:#2e7d32;color:#fff}.bad{background:#c62828;color:#fff}</style>
-<style>${css}</style><style>html,body{height:auto!important;min-height:0!important}</style>
-<script>window.pycmd=window.bridgeCommand=function(c){parent.postMessage({anki:String(c)},'*')};window.MathJax=${mathjax};</script></head>
+<style>${fixVh(css)}</style><style>html,body{height:auto!important;min-height:0!important}</style>
+<script>window.pycmd=window.bridgeCommand=function(c){parent.postMessage({anki:String(c)},'*')};window.MathJax=${mathjax};</script>
+<script src="${jqUrl || JQ_URL}"></script></head>
 <body class="${bodyClass()}"><div id="qa">${html}</div>
-<script>var t=document.getElementById('typeans');if(t){t.oninput=function(){parent.postMessage({typed:t.value},'*')};t.onkeydown=function(e){if(e.key==='Enter')pycmd('ans')}}</script>
+<script>(function(){var t=document.getElementById('typeans');if(t){t.oninput=function(){parent.postMessage({typed:t.value},'*')};t.onkeydown=function(e){if(e.key==='Enter')pycmd('ans')}}})()</script>
 ${mjUrl ? `<script async src="${mjUrl}"></script>` : ''}</body></html>`;
 
   observer?.disconnect();
@@ -404,5 +412,9 @@ try {
   const response = await fetch(MJ_BASE + '/tex-svg.js');
   if (response.ok) mjUrl = URL.createObjectURL(await response.blob());
 } catch { status('MathJax niedostępny bez internetu.'); }
+try {
+  const response = await fetch(JQ_URL);
+  if (response.ok) jqUrl = URL.createObjectURL(await response.blob());
+} catch { status('jQuery niedostępne bez internetu.'); }
 try { db = await openDb(); await load(); }
 catch (e) { status('Nie można otworzyć pamięci lokalnej: ' + e.message); }
