@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fiszki">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f5f7">
+<title>Fiszki</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" id="touchIcon" href="">
+<link rel="stylesheet" href="./styles.css">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/sql-wasm.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+  <select id="profile" aria-label="Profil">
+    <option value="profil1">Profil 1 (Ja)</option>
+    <option value="profil2">Profil 2 (Siostra)</option>
+  </select>
+  <select id="theme" aria-label="Motyw">
+    <option value="auto">Auto</option>
+    <option value="light">Jasny</option>
+    <option value="dark">Ciemny</option>
+  </select>
+  <label class="btn">Importuj .apkg<input type="file" id="apkg" accept=".apkg,.zip" hidden></label>
+  <button class="btn" id="exportBtn">Eksport JSON</button>
+  <label class="btn">Import JSON<input type="file" id="json" accept=".json,application/json" hidden></label>
+</header>
+<p id="status" role="status"></p>
+<main>
+  <nav id="tree" aria-label="Talie"></nav>
+  <section id="study">
+    <div id="card"></div>
+    <div id="bar">
+      <button id="show" hidden>Pokaż odpowiedź</button>
+      <div id="ratings" hidden></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

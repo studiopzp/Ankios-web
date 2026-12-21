@@ -1,0 +1,34 @@
+:root{color-scheme:light;--bg:#f3f5f7;--panel:#fff;--ink:#1c252c;--line:#d4dbe0;
+--r1:#e53935;--r2:#546e7a;--r3:#43a047;--r4:#039be5}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15191c;--panel:#22282d;--ink:#e9eef1;--line:#3a444b;
+--r1:#c62828;--r2:#455a64;--r3:#2e7d32;--r4:#0277bd}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{display:flex;flex-wrap:wrap;gap:8px;padding:10px}
+.btn,select,#show{min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;
+background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation}
+#status{margin:0;padding:0 12px}
+main{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:12px;padding:10px}
+#tree details details,#tree details .leaf{margin-left:14px}
+summary{display:flex;align-items:center;gap:4px}
+summary::before{content:"▸";width:28px;min-height:44px;display:grid;place-items:center}
+details[open]>summary::before{content:"▾"}
+summary::-webkit-details-marker{display:none}
+.leaf{display:flex;padding-left:32px}
+.all{padding-left:0}
+.deck{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:6px 10px;
+border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left}
+.deck.on{background:var(--panel);box-shadow:inset 3px 0 var(--r4)}
+.deck small{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+#study{min-width:0;padding-bottom:110px}
+#card iframe{display:block;width:100%;height:200px;border:0;border-radius:12px;background:var(--panel)}
+#card p{text-align:center;padding:40px 10px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+#show{width:100%;font-weight:600}
+#ratings{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#ratings button{min-height:60px;border:0;border-radius:10px;color:#fff;font:600 15px/1.3 inherit;font-family:inherit;touch-action:manipulation}
+#ratings small{display:block;font-weight:400}
+.r1{background:var(--r1)}.r2{background:var(--r2)}.r3{background:var(--r3)}.r4{background:var(--r4)}
+@media(max-width:700px){main{grid-template-columns:1fr}#tree{max-height:35vh;overflow:auto}}
