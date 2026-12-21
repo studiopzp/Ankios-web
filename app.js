@@ -388,6 +388,23 @@ pick('json', async file => {
   await load();
   status(`Zaktualizowano karty: ${match.length}.`);
 });
+$('serverBtn').onclick = async () => {
+  const button = $('serverBtn');
+  button.disabled = true;
+  try {
+    const list = await fetch('./talie/lista.json', { cache: 'no-store' });
+    if (!list.ok) throw new Error('Brak pliku talie/lista.json.');
+    const names = await list.json();
+    for (const name of names) {
+      status(`Pobieram: ${name}…`);
+      const response = await fetch('./talie/' + encodeURIComponent(name), { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Nie znaleziono pliku talie/${name}.`);
+      await importApkg(await response.blob());
+    }
+    status(`Wczytano paczki: ${names.length}.`);
+  } catch (e) { status('Błąd pobierania: ' + e.message); }
+  button.disabled = false;
+};
 $('exportBtn').onclick = () => {
   const data = { profil: profile, karty: Object.fromEntries(progress) };
   const a = document.createElement('a');
