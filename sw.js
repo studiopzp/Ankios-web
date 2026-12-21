@@ -1,4 +1,4 @@
-const CACHE = 'fiszki-v2';
+const CACHE = 'fiszki-v3';
 const FILES = [
   'https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js',
   './', './index.html', './styles.css', './app.js', './manifest.json',
@@ -22,6 +22,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const request = e.request, url = new URL(request.url);
   const own = url.href.startsWith(self.registration.scope);
+  if (own && url.pathname.includes('/talie/')) return; // talie zawsze z sieci
   if (request.method !== 'GET' || (!own && url.hostname !== 'cdn.jsdelivr.net')) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
