@@ -1,5 +1,6 @@
-const CACHE = 'fiszki-v1';
+const CACHE = 'fiszki-v2';
 const FILES = [
+  'https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js',
   './', './index.html', './styles.css', './app.js', './manifest.json',
   'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
   'https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist/sql-wasm.js',
@@ -9,7 +10,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
